@@ -1,10 +1,7 @@
-# SMHG_CODE
+# SMHG
 
-`SMHG_CODE` is a compact implementation of the stochastic multilayer
-hypergraph (SMHG) model. It contains only the model, its principal structural
-measures, distribution estimators, representation conversions, and two
-dynamical processes. All examples generate their networks in memory, so the
-package does not require external data files.
+`SMHG` is a implementation of the stochastic multilayer
+hypergraph (SMHG) model.
 
 ## Scope
 
@@ -19,16 +16,6 @@ Included:
 - threshold SIS contagion;
 - pairwise and higher-order Kuramoto synchronization;
 - one deterministic, data-free demonstration.
-
-Deliberately excluded:
-
-- plotting scripts and generated figures;
-- cached numerical results and plotting data;
-- domain-specific loaders and raw empirical data;
-- one-off preprocessing utilities;
-- historical implementations and duplicate experiment runners.
-
-The omitted files are not required to understand or execute the core model.
 
 ## Directory layout
 
@@ -47,20 +34,6 @@ SMHG_CODE/
 └── examples/
     └── run_core_demo.py
 ```
-
-### Module responsibilities
-
-- `smhg/model.py`: topology, stochastic weights, four structural measures,
-  and Monte Carlo measure distributions.
-- `smhg/estimation.py`: learning automata, guided sampling, and the uniform
-  baseline.
-- `smhg/metrics.py`: KS statistic, empirical-CDF correlation, normalized CDF
-  RMSE, and histogram KL divergence.
-- `smhg/representations.py`: sparse incidence matrices, pairwise projection,
-  and interaction-budget weights for a deterministic multilayer baseline.
-- `smhg/dynamics.py`: SIS contagion and Kuramoto synchronization on pairwise,
-  static hypergraph, and annealed stochastic hypergraph representations.
-
 ## Installation
 
 Python 3.10 or later is recommended.
