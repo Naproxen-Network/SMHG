@@ -32,10 +32,11 @@ python -m pip install '.[analysis]'
 python CODE/run_reproduction.py
 ```
 
-The runner saves JSON and CSV files under `results/`. It simulates the high-variance experiment from scratch and recomputes two sets of confidence intervals from the included simulation summaries. The [analysis guide](CODE/README.md) describes the inputs, estimators, seeds and expected values.
+The runner saves results under `results/`. It simulates the weight-family and memory experiments from scratch and recomputes two sets of confidence intervals from the included simulation summaries. The [analysis guide](CODE/README.md) describes the inputs, estimators, seeds and expected values.
 
 | Experiment | Input | What to check |
 | --- | --- | --- |
+| [Weight families, Fig. 7a](CODE/experiments/weight_families/) | Four weight laws on one fixed network | In the paired scan, all four 2% crossings lie between 0.1330 and 0.1339, close to the constant-weight crossing of 0.1337. |
 | [Weight memory](CODE/memory.py) | Seeded synthetic network, 512 paired runs | At high variance the 2% activity crossing falls from 0.1371 under independent redraws to 0.1274 with memory lasting three mean recovery times. |
 | [Six networks, Table S15](CODE/table_s15.py) | Paired activity counts | At reference variance the adjusted intervals for persistent versus freshly permuted weights exclude zero only on the synthetic and Erdős–Rényi networks. |
 | [Senate synchronization, Fig. S62J](CODE/sync.py) | Paired coherence curves | At all three Euler steps the 95% intervals for both shifts from constant weights include zero. |

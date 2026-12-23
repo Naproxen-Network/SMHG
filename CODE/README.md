@@ -12,13 +12,21 @@ python -m pip install '.[analysis]' numpy==2.0.2 scipy==1.13.1 networkx==3.2.1 n
 
 | Command | Output under `results/` |
 | --- | --- |
-| `python CODE/run_reproduction.py` | `demo.json`, `table_s15.csv`, `sync.csv`, `memory.csv` |
+| `python CODE/run_reproduction.py` | `demo.json`, `weight_families/`, `table_s15.csv`, `sync.csv`, `memory.csv` |
 | `python CODE/run_reproduction.py --data data --runs 0` | Also `ward.json` and the school forecast and coding results in `school/` |
 | `python CODE/run_reproduction.py --data data` | All of the above plus the school replay in `school/school.json` |
 
 Use `--out DIR` to change the output directory. The contact analyses require the [three original files](../README.md#measured-contacts). Keep the compressed files intact. The school time conversion uses the Europe/Paris time zone. Install `tzdata` if the system lacks a time zone database.
 
 ## Simulations and paired inference
+
+### Weight families on the Figure 7 topology
+
+```bash
+python CODE/experiments/weight_families/run.py
+```
+
+The [two scans](experiments/weight_families/) use the same network and interpolate the first 2% crossing of mean late prevalence. The original scan uses five runs at each of 22 rates. The mean-matched scan uses 160 paired runs at each of 13 rates and reports shifts from its constant-weight control. Each scan writes its own curves and thresholds under `results/weight_families/`.
 
 ### High variance on the Figure 7 topology
 
