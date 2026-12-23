@@ -1,5 +1,7 @@
 # Reproducing the selected analyses
 
+**[Download the Python dynamics modules](experiments/README.md)** · [Run the two-layer example](experiments/README.md#run-a-two-layer-example) · [Choose an experiment](experiments/README.md#paper-experiments)
+
 Run commands from the [repository root](../README.md). The public entry point is [run_reproduction.py](run_reproduction.py). It runs the numerical checks below. It does not regenerate the full figure archive or reconstruct all 13 networks.
 
 ## Environment and commands
@@ -13,6 +15,8 @@ python -m pip install '.[analysis]' numpy==2.0.2 scipy==1.13.1 networkx==3.2.1 n
 | Command | Output under `results/` |
 | --- | --- |
 | `python CODE/run_reproduction.py` | `demo.json`, `weight_families/`, `table_s15.csv`, `sync.csv`, `memory.csv` |
+| `python CODE/run_reproduction.py --dynamics quick` | A short simulation under `quick/` in each of `contagion/`, `kuramoto/`, `connectors/` and `percolation/` |
+| `python CODE/run_reproduction.py --dynamics full` | The same four Python simulations at full size, directly under each experiment folder |
 | `python CODE/run_reproduction.py --data data --runs 0` | Also `ward.json` and the school forecast and coding results in `school/` |
 | `python CODE/run_reproduction.py --data data` | All of the above plus the school replay in `school/school.json` |
 
@@ -39,6 +43,8 @@ The simulation constructs two layers of 100 hyperedges on 200 nodes (topology se
 The script interpolates the activity crossings using the final 30 of 150 steps. It computes simultaneous 95% intervals across three contrasts at each activity level using 4,000 paired bootstrap draws (seed 81390473). At 2% activity the constant, independent, m = 3 and frozen crossings round to 0.1352, 0.1371, 0.1274 and 0.1170.
 
 ### Six fixed networks and Senate synchronization
+
+To simulate the trajectories from scratch, see the [six-network SIS protocols](experiments/contagion/) and [Senate Kuramoto experiment](experiments/kuramoto/). The commands below run just the inference on the archived arrays.
 
 ```bash
 python CODE/table_s15.py

@@ -1,6 +1,6 @@
 # SMHG Python reference
 
-[Installation and examples](../README.md)
+[Installation and examples](../README.md) · [Download just the dynamics modules](../CODE/experiments/README.md)
 
 ## Constructing a model
 

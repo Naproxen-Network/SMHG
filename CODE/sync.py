@@ -1,5 +1,6 @@
 """Recompute the Senate Kuramoto crossing and paired shifts from late coherence."""
 
+import argparse
 import csv
 from pathlib import Path
 import sys
@@ -17,7 +18,14 @@ def crossing(curve, grid, target):
 
 
 def main():
-    with np.load(Path(__file__).resolve().parent / "data" / "crossing_replicates.npz", allow_pickle=False) as data:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path,
+                        default=Path(__file__).resolve().parent / "data" / "crossing_replicates.npz")
+    parser.add_argument("--draws", type=int, default=5000)
+    args = parser.parse_args()
+    if args.draws < 1:
+        parser.error("--draws must be positive")
+    with np.load(args.input, allow_pickle=False) as data:
         # Axes are replicate, Euler step, weight protocol and coupling.
         raw = data["coherence"]
         grid, steps, modes = data["K"], data["dt"], data["modes"]
@@ -26,7 +34,7 @@ def main():
     # One draw selects complete replicates across all protocols, steps and couplings.
     n = len(raw)
     rng = np.random.Generator(np.random.PCG64(seed + 1))
-    weights = rng.multinomial(n, np.full(n, 1 / n), size=5000) / n
+    weights = rng.multinomial(n, np.full(n, 1 / n), size=args.draws) / n
     curves = np.einsum("br,rhmk->bhmk", weights, raw, optimize=False)
     boot = np.apply_along_axis(crossing, -1, curves, grid, target)
     point = np.apply_along_axis(crossing, -1, raw.mean(axis=0), grid, target)

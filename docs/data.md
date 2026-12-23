@@ -15,6 +15,8 @@ The repository includes selected core analyses. It does not include scripts to b
 
 For both chambers, the committee and bill files use different identifiers. The analysis matches parsed names, with first initials and party as fallbacks. Unresolved entries stay in a single layer.
 
+[congress.npz](../CODE/data/congress.npz) stores only integer node counts, group counts by layer, group sizes and member indices. The [SIS simulations](../CODE/experiments/contagion/) use 650 bills per chamber. [Senate synchronization](../CODE/experiments/kuramoto/) uses the same 315 committees and the 400 bill groups indexed by `Senate_sync_bills` in the combined Senate group list. Both samples use seed 42. All 412 Senate node positions contribute to coherence, including 16 isolated after sampling.
+
 ## Groups aggregated from measured contacts
 
 The [SocioPatterns high-school study](https://sociopatterns.org/datasets/high-school-contact-and-friendship-networks/) supplies 20-second proximity records for five weekdays. The structural benchmark uses one layer per day. Within each nonoverlapping 10-minute bin, every connected component of at least two students becomes a group. Two members can belong to the same component without direct contact.

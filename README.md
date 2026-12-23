@@ -2,7 +2,9 @@
 
 How does a group influence its members when the strength of their interaction changes over time? **SMHG** holds group memberships fixed and lets interaction strengths vary across groups, layers and time. This repository accompanies *Stochastic Multilayer Hypergraph Model for Complex Systems*.
 
-[Quick start](#quick-start) · [Reproduce results](#reproduce-results) · [Python reference](docs/model.md) · [Data sources](docs/data.md)
+**[Download Python & run dynamics](CODE/experiments/README.md)** · [Quick start](#quick-start) · [Reproduce results](#reproduce-results) · [Python reference](docs/model.md) · [Data sources](docs/data.md)
+
+For your own network, download [dynamics.py](https://raw.githubusercontent.com/Naproxen-Network/SMHG/main/smhg/dynamics.py) and [representations.py](https://raw.githubusercontent.com/Naproxen-Network/SMHG/main/smhg/representations.py). The [two-layer example](CODE/experiments/README.md#run-a-two-layer-example) runs SIS spreading and Kuramoto synchronization with NumPy and SciPy.
 
 [![Pairwise graphs, hypergraphs and their multilayer versions, followed by examples of layer types, interlayer links and changing weights](docs/figures/fig1-representations.png)](docs/figures/fig1-representations.png)
 
@@ -33,6 +35,8 @@ python CODE/run_reproduction.py
 ```
 
 The runner saves results under `results/`. It simulates the weight-family and memory experiments from scratch and recomputes two sets of confidence intervals from the included simulation summaries. The [analysis guide](CODE/README.md) describes the inputs, estimators, seeds and expected values.
+
+To try [SIS spreading](CODE/experiments/contagion/), [Kuramoto synchronization](CODE/experiments/kuramoto/), [interlayer transfer](CODE/experiments/connectors/) and [station removal](CODE/experiments/percolation/) together, run `python CODE/run_reproduction.py --dynamics quick`. Use `--dynamics full` for the full Python scans.
 
 | Experiment | Input | What to check |
 | --- | --- | --- |

@@ -6,6 +6,7 @@ use constant and independent Beta weights. The fixed cohorts use constant,
 fresh permutation, retained permutation (probability 0.9), and frozen weights.
 """
 
+import argparse
 import csv
 from pathlib import Path
 import sys
@@ -51,8 +52,15 @@ def bootstrap(cohorts, beta, nodes, rng):
 
 
 def main():
-    with np.load(Path(__file__).resolve().parent / "data" / "s15_counts.npz", allow_pickle=False) as data:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path,
+                        default=Path(__file__).resolve().parent / "data" / "s15_counts.npz")
+    args = parser.parse_args()
+    with np.load(args.input, allow_pickle=False) as data:
         arrays = {key: data[key] for key in data.files}
+    sizes = [arrays[k].shape[1] for k in ("iid_a", "iid_b", "iid_c", "fixed_a", "fixed_b")]
+    if sizes != [1024, 384, 384, 384, 768]:
+        parser.error("Table S15 requires all five full cohorts. Run without --quick.")
     out = csv.writer(sys.stdout, lineterminator="\n")
     out.writerow(["network", "contrast", "pairs", "shift_x1000", "variance_x1e6",
                   "lo95_x1000", "hi95_x1000", "lo_adjusted_x1000", "hi_adjusted_x1000"])
