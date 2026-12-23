@@ -13,5 +13,12 @@ dependencies = [
     "scipy",
 ]
 
+[project.optional-dependencies]
+analysis = [
+    "networkx>=3.2",
+    "numba>=0.60",
+    "tzdata; sys_platform == 'win32'",
+]
+
 [tool.setuptools]
 packages = ["smhg"]

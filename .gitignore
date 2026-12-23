@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.DS_Store
+/data/
+/results/
+HighSchool2013_*
+hospital_lyon_contacts.*

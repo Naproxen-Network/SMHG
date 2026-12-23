@@ -1,332 +1,68 @@
-# SMHG
+# SMHG · Stochastic Multilayer Hypergraph Model
 
-`SMHG` is a implementation of the stochastic multilayer
-hypergraph (SMHG) model.
+How does a group influence its members when the strength of their interaction changes over time? **SMHG** holds group memberships fixed and lets interaction strengths vary across groups, layers and time. This repository accompanies *Stochastic Multilayer Hypergraph Model for Complex Systems*.
 
-## Scope
+[Quick start](#quick-start) · [Reproduce results](#reproduce-results) · [Python reference](docs/model.md) · [Data sources](docs/data.md)
 
-Included:
+[![Pairwise graphs, hypergraphs and their multilayer versions, followed by examples of layer types, interlayer links and changing weights](docs/figures/fig1-representations.png)](docs/figures/fig1-representations.png)
 
-- synthetic and explicit-topology SMHG construction;
-- independent Beta, exponential, or uniform hyperedge weights;
-- stochastic multilayer hyperdegree, strength, overlap, and clustering;
-- learning-automata guided distribution estimation;
-- uniform-sampling baseline and distribution comparison metrics;
-- pairwise projection and sparse incidence representations;
-- threshold SIS contagion;
-- pairwise and higher-order Kuramoto synchronization;
-- one deterministic, data-free demonstration.
-
-## Directory layout
-
-```text
-SMHG_CODE/
-├── pyproject.toml
-├── requirements.txt
-├── README.md
-├── smhg/
-│   ├── __init__.py
-│   ├── model.py
-│   ├── estimation.py
-│   ├── metrics.py
-│   ├── representations.py
-│   └── dynamics.py
-└── examples/
-    └── run_core_demo.py
-```
-## Installation
-
-Python 3.10 or later is recommended.
-
-```bash
-cd SMHG_CODE
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install --upgrade pip
-python3 -m pip install -e .
-```
-
-The runtime dependencies are only NumPy and SciPy.
+**Figure 1. How the model represents groups.** The upper row compares four network representations. The lower row shows groups of different sizes, links between layers and changing weights on fixed groups.
 
 ## Quick start
 
-Run the complete compact demonstration:
+Use Python 3.10 or later. The demo needs only NumPy and SciPy and runs without external data.
 
 ```bash
-python3 examples/run_core_demo.py
+git clone https://github.com/Naproxen-Network/SMHG.git
+cd SMHG
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python examples/run_core_demo.py
 ```
 
-It constructs a two-layer synthetic SMHG and prints a JSON summary containing:
+The [demo](examples/run_core_demo.py) builds a two-layer network with 80 nodes and 200 hyperedges. It compares guided and uniform sampling, then reports SIS prevalence and Kuramoto coherence under three network representations. See the [Python reference](docs/model.md) to supply your own groups or change the weight distribution.
 
-1. network size;
-2. guided and uniform distribution-estimation accuracy;
-3. final SIS prevalence under three representations;
-4. final Kuramoto order under three representations.
+## Reproduce results
 
-No files are written by the demonstration.
+Install the analysis dependencies once. Run these commands from the repository root.
 
-## Constructing a model
-
-### Synthetic topology
-
-```python
-from smhg import StochasticMultilayerHypergraph
-
-model = StochasticMultilayerHypergraph(
-    n_nodes=200,
-    n_layers=3,
-    hyperedges_per_layer=300,
-    average_edge_size=4.0,
-    weight_distribution="beta",
-    weight_parameters=(2.0, 5.0),
-    seed=42,
-)
+```bash
+python -m pip install '.[analysis]'
+python CODE/run_reproduction.py
 ```
 
-For each synthetic hyperedge, the size is generated as
-`2 + Poisson(average_edge_size - 2)`, clipped to the valid node count.
-Members are sampled without replacement.
+The runner saves JSON and CSV files under `results/`. It simulates the high-variance experiment from scratch and recomputes two sets of confidence intervals from the included simulation summaries. The [analysis guide](CODE/README.md) describes the inputs, estimators, seeds and expected values.
 
-### Explicit topology
+| Experiment | Input | What to check |
+| --- | --- | --- |
+| [Weight memory](CODE/memory.py) | Seeded synthetic network, 512 paired runs | At high variance the 2% activity crossing falls from 0.1371 under independent redraws to 0.1274 with memory lasting three mean recovery times. |
+| [Six networks, Table S15](CODE/table_s15.py) | Paired activity counts | At reference variance the adjusted intervals for persistent versus freshly permuted weights exclude zero only on the synthetic and Erdős–Rényi networks. |
+| [Senate synchronization, Fig. S62J](CODE/sync.py) | Paired coherence curves | At all three Euler steps the 95% intervals for both shifts from constant weights include zero. |
 
-```python
-from smhg import StochasticMultilayerHypergraph
+### Synchronization across layers
 
-hyperedges = {
-    0: [(0, 1, 2), (2, 3)],
-    1: [(0, 2), (1, 2, 3)],
-}
+<p align="center">
+  <a href="docs/figures/fig5a.png"><img src="docs/figures/fig5a.png" width="24%" alt="a. Scattered phases below the onset of synchronization"></a><a href="docs/figures/fig5b.png"><img src="docs/figures/fig5b.png" width="24%" alt="b. Low coherence at the pairwise crossing"></a><a href="docs/figures/fig5c.png"><img src="docs/figures/fig5c.png" width="24%" alt="c. Coherent domains near the hypergraph crossing"></a><a href="docs/figures/fig5d.png"><img src="docs/figures/fig5d.png" width="24%" alt="d. Near-global synchrony at strong coupling"></a>
+</p>
 
-model = StochasticMultilayerHypergraph.from_hyperedges(
-    n_nodes=4,
-    hyperedges=hyperedges,
-    weight_distribution="beta",
-    weight_parameters=(2.0, 5.0),
-    seed=42,
-)
+**Figure 5. Phase snapshots on the U.S. Senate network.** Colors encode oscillator phase. As coupling increases from **a** to **d**, phases align across the bills and committees layers. These snapshots illustrate independent redraws. The separate Fig. S62J analysis compares three weight protocols.
+
+## Measured contacts
+
+Download the three original files from SocioPatterns into a local `data/` directory. The scripts check SHA-256 digests before analysis. The repository excludes participant records.
+
+```bash
+mkdir -p data
+for file in HighSchool2013_proximity_net.csv.gz HighSchool2013_metadata.txt hospital_lyon_contacts.dat.gz; do
+  curl -fL "https://sociopatterns.org/assets/data/$file" -o "data/$file"
+done
+python CODE/run_reproduction.py --data data
 ```
 
-Layer IDs must be consecutive integers beginning at zero. Node IDs must be
-consecutive integers in `0, ..., n_nodes - 1`. Duplicate members inside an
-explicit hyperedge are removed.
+- **[High school](https://sociopatterns.org/datasets/high-school-contact-and-friendship-networks/)** · [Mastrandrea et al. (2015)](https://doi.org/10.1371/journal.pone.0136497). Fit on the first three days and evaluate on the last two. The analysis covers duration forecasts, conditional description lengths and simulated spreading on recorded contacts.
+- **[Lyon hospital ward](https://sociopatterns.org/datasets/hospital-ward-dynamic-contact-network/)** · [Vanhems et al. (2013)](https://doi.org/10.1371/journal.pone.0073970). Test duration forecasts, routing variance and partner identity, including the uniform baseline.
 
-## Stochastic weights
+Both datasets are distributed by SocioPatterns under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Please credit the original studies when using the data.
 
-One call samples a complete network realization:
-
-```python
-weights = model.sample_weights()
-```
-
-The returned object maps every layer ID to a NumPy array containing one weight
-per hyperedge. Supported distributions are:
-
-- `beta`, with `(alpha, beta)`;
-- `exponential`, with `(scale,)`;
-- `uniform`, on `[0, 1]`.
-
-Weights are independent across hyperedges and layers. In the annealed
-dynamical model, a new complete set of weights is sampled at every time step.
-
-## Structural measures
-
-Given node `i`, layer `a`, hyperedge weights `X`, and incident hyperedges
-`E_a(i)`, the implementation provides:
-
-- Hyperdegree:
-  `D(i,a) = sum_{e in E_a(i)} X_e`.
-- Strength:
-  `S(i,a) = sum_{e in E_a(i)} |e| X_e`.
-- Cross-layer overlap: weighted pairwise overlap between hyperedges incident
-  to the same node in two layers, normalized by the geometric mean of the two
-  stochastic hyperdegrees.
-- Cross-layer clustering: weighted connectivity from neighbors reached in a
-  source-layer hyperedge to target-layer hyperedges.
-
-Example:
-
-```python
-weights = model.sample_weights()
-
-degree = model.hyperdegree(node=0, layer=0, weights=weights)
-strength = model.strength(node=0, layer=0, weights=weights)
-overlap = model.overlap(
-    node=0,
-    source_layer=0,
-    target_layer=1,
-    weights=weights,
-)
-clustering = model.clustering(
-    node=0,
-    source_layer=0,
-    target_layer=1,
-    weights=weights,
-)
-```
-
-A Monte Carlo distribution over all nodes and weight realizations is available
-through:
-
-```python
-samples = model.sample_measure_distribution(
-    "hyperdegree",
-    layer=0,
-    iterations=500,
-    seed=42,
-)
-```
-
-Accepted names are `hyperdegree`, `strength`, `overlap`, and `clustering`.
-
-## Distribution estimation
-
-The guided estimator assigns a two-action learning automaton to each node.
-At every iteration an automaton chooses whether its node is sampled. Nodes
-whose accumulated samples are stable under a two-sample KS test cause their
-neighbors' current actions to be rewarded. Average automaton entropy supplies
-the stopping criterion.
-
-```python
-from smhg import GuidedDistributionEstimator, compare_distributions
-
-reference = model.sample_measure_distribution(
-    "hyperdegree",
-    layer=0,
-    iterations=200,
-)
-
-estimator = GuidedDistributionEstimator(model, seed=42)
-estimated, samples_per_iteration, ks_history = estimator.run(
-    "hyperdegree",
-    layer=0,
-    max_iterations=300,
-    reference_distribution=reference,
-)
-
-scores = compare_distributions(reference, estimated)
-```
-
-`UniformDistributionEstimator` has the same return format and provides a
-fixed-fraction node-sampling baseline.
-
-The reference distribution is used only for reporting the KS history. It does
-not control the guided estimator's updates or stopping rule.
-
-## Sparse representations
-
-```python
-from smhg import (
-    build_incidence_matrix,
-    build_pairwise_projection,
-    interaction_budget_weights,
-)
-
-incidence, edge_sizes = build_incidence_matrix(
-    model.hyperedges,
-    model.n_nodes,
-)
-adjacency = build_pairwise_projection(
-    model.hyperedges,
-    model.n_nodes,
-)
-baseline_weights = interaction_budget_weights(model.hyperedges)
-```
-
-The pairwise projection connects every pair of nodes that co-occurs in at
-least one hyperedge. The deterministic multilayer baseline assigns every
-hyperedge the same weight,
-
-```text
-number of hyperedges in the reference layer
-------------------------------------------------- .
-total number of hyperedges across all layers
-```
-
-This keeps its total interaction budget comparable to the selected
-single-layer representation.
-
-## SIS contagion
-
-`simulate_hypergraph_sis` activates a hyperedge when its infected fraction is
-at least `activation_threshold`. An active hyperedge contributes its weight
-to every incident node. If a susceptible node receives total pressure
-`pressure`, its infection probability is
-
-```text
-1 - (1 - infection_rate) ** pressure.
-```
-
-The update order is:
-
-1. sample annealed weights, when enabled;
-2. sample recoveries;
-3. evaluate group activation from the pre-recovery state;
-4. sample new infections.
-
-Consequently, a node that recovers can be reinfected during the same step.
-
-```python
-from smhg import simulate_hypergraph_sis
-
-trajectory = simulate_hypergraph_sis(
-    incidence,
-    edge_sizes,
-    infection_rate=0.08,
-    recovery_rate=0.3,
-    steps=200,
-    activation_threshold=0.25,
-    annealed_weight_distribution="beta",
-    weight_parameters=(2.0, 5.0),
-    seed=42,
-)
-```
-
-Use `fixed_weights=baseline_weights` for a quenched deterministic model, or
-omit both weight arguments for unit weights. Fixed and annealed weights are
-mutually exclusive.
-
-## Kuramoto synchronization
-
-`simulate_hypergraph_kuramoto` integrates the higher-order Kuramoto equations
-with an explicit Euler step. Each hyperedge contribution is normalized by its
-size, and each node's aggregate coupling is normalized by its incidence
-degree. The function returns the order parameter
-`abs(mean(exp(1j * phase)))` at every time step.
-
-```python
-from smhg import simulate_hypergraph_kuramoto
-
-order_parameter = simulate_hypergraph_kuramoto(
-    incidence,
-    edge_sizes,
-    coupling=4.0,
-    duration=10.0,
-    time_step=0.1,
-    annealed_weight_distribution="beta",
-    weight_parameters=(2.0, 5.0),
-    seed=42,
-)
-```
-
-The same fixed/unit/annealed weight modes used by the SIS function are
-available here. `simulate_pairwise_kuramoto` provides the degree-normalized
-pairwise baseline.
-
-## Reproducibility
-
-- All public stochastic entry points accept a seed.
-- The implementation uses local NumPy random states and does not modify the
-  process-wide random seed.
-- Reusing a seed reproduces a call when the software versions and inputs are
-  unchanged.
-- The compact example intentionally uses small networks and short trajectories
-  for fast verification; increase the sizes and ensemble counts for numerical
-  studies.
-
-## Extending the package
-
-Empirical data can be used without changing the model. Convert node labels to
-consecutive integer IDs, group hyperedges by consecutive layer IDs, and call
-`StochasticMultilayerHypergraph.from_hyperedges`. Keep dataset parsing outside
-the `smhg` package so that the model remains independent of file formats and
-domain-specific assumptions.
+This compact release covers the analyses listed above. The [source index](docs/data.md) documents all 13 structural benchmarks, including the source-informed reconstructions. Full network exports, every sensitivity run and figure-generation scripts are outside this release.
