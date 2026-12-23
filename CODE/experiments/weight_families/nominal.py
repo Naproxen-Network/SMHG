@@ -1,4 +1,4 @@
-"""Exploratory scan at a common nominal mean with five runs per rate."""
+"""Scan transmission rates at a common mean before clipping."""
 
 import numpy as np
 
@@ -11,7 +11,7 @@ RUNS = 5
 
 
 def simulate(incidence, sizes, nodes, family, rate, seed):
-    # Preserve the original single random stream and draw order within each run.
+    # Each trajectory uses one stream for initial states, weights and node events.
     rng = np.random.RandomState(seed)
     n, m = incidence.shape
     state = np.zeros(n, dtype=bool)
@@ -31,7 +31,7 @@ def simulate(incidence, sizes, nodes, family, rate, seed):
 
 
 def crossing(curve):
-    # The original scan used a strict cutoff and a small denominator offset.
+    # Use a strict cutoff and a small denominator offset.
     right = np.flatnonzero(curve > CUTOFF)
     if not len(right) or right[0] == 0:
         raise ValueError("The grid does not bracket the crossing")

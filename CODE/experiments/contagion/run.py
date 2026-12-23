@@ -1,4 +1,4 @@
-"""Run the six-network SIS experiments for Table 2 and Table S15."""
+"""Compare SIS representations, group weights and memory on six networks."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -15,6 +15,7 @@ from networks import NETWORKS, network
 
 
 ARMS = ("pairwise", "single_layer", "static_ml", "smhg")
+FULL_RUNS = 40
 
 
 def threshold(rates, prevalence):
@@ -38,9 +39,9 @@ def scan(name, quick):
     budget = interaction_budget_weights(edges)
     grid = (np.linspace(0.001, 0.25, 50) if name in ("Senate", "House")
             else np.linspace(0.005, 0.45, 50))
-    # Keep the rate indices (and hence the seeds) of the original scan.
+    # Keep rate indices and random seeds consistent across scan sizes.
     indices = [0, 5, 10, 20, 30, 40, 49] if quick else list(range(len(grid)))
-    runs = 4 if quick else 40
+    runs = 4 if quick else FULL_RUNS
     late = np.empty((len(indices), runs, len(ARMS)))
     for row, j in enumerate(indices):
         for r in range(runs):
@@ -58,21 +59,56 @@ def scan(name, quick):
     return name, grid[indices], late
 
 
+def static_crossings(path):
+    """Read one interpolated static crossing per network from the full scan."""
+    if not path.is_file():
+        raise ValueError(f"Missing {path}. Run --protocol representations first or supply --thresholds.")
+    values = {}
+    with path.open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        columns = {"network", "representation", "runs", "threshold", "status"}
+        if not columns.issubset(reader.fieldnames or ()):
+            raise ValueError(f"Expected a representation thresholds CSV at {path}")
+        for row in reader:
+            if row["representation"] != "static_ml":
+                continue
+            name = row["network"]
+            if name in values or row["status"] != "interpolated" or row["runs"] != str(FULL_RUNS):
+                raise ValueError(f"Expected one full, interpolated static crossing for {name}")
+            value = float(row["threshold"])
+            if not 0 < value < 1:
+                raise ValueError(f"Invalid static crossing for {name}")
+            values[name] = value
+    if set(values) != set(NETWORKS):
+        raise ValueError(f"Expected static crossings for all six networks in {path}")
+    return values
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--protocol", choices=("representations", "paired", "s15"),
-                        default="representations", help="The paired and s15 scans need C++17")
+    parser.add_argument("--protocol", choices=("representations", "paired", "refined"),
+                        default="representations", help="The paired and refined scans need C++17")
+    parser.add_argument("--thresholds", type=Path,
+                        help="Full representation scan CSV for paired or refined grids (default OUT/thresholds.csv)")
     parser.add_argument("--quick", action="store_true", help="Reduced scan in OUT/quick/")
     parser.add_argument("--out", type=Path, default=Path("results/contagion"))
     parser.add_argument("--jobs", type=int, default=3, help="Parallel networks")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    if args.protocol == "representations" and args.thresholds:
+        parser.error("--thresholds applies only to paired and refined scans")
     out = args.out / "quick" if args.quick else args.out
     out.mkdir(parents=True, exist_ok=True)
     if args.protocol != "representations":
         from paired import run
-        run(out, args.protocol == "s15", args.quick, args.jobs)
+        crossings = None
+        if args.thresholds or not args.quick:
+            try:
+                crossings = static_crossings(args.thresholds or out / "thresholds.csv")
+            except (OSError, ValueError) as error:
+                parser.error(str(error))
+        run(out, args.protocol == "refined", args.quick, args.jobs, crossings)
         return
     with (out / "curves.csv").open("w", newline="") as curves, \
          (out / "thresholds.csv").open("w", newline="") as thresholds, \

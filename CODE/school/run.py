@@ -1,4 +1,4 @@
-"""Rebuild school forecasts, complexity comparisons and simulated replay from raw contacts."""
+"""Forecast group durations, compare coding costs and simulate spreading on school contacts."""
 
 import argparse
 from collections import defaultdict
@@ -144,7 +144,7 @@ def forecasts(data, mean, pmf, retention):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True, help="Directory with both original files")
+    parser.add_argument("--data", type=Path, required=True, help="Directory with both SocioPatterns files")
     parser.add_argument("--out", type=Path, required=True, help="Directory for aggregate outputs")
     parser.add_argument("--runs", type=int, default=512, help="Paired replicates per setting, 0 skips replay")
     args = parser.parse_args()

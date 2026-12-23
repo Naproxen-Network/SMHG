@@ -1,4 +1,4 @@
-"""Run the high-variance confirmation on the synthetic Fig. 7 topology."""
+"""Compare independent, persistent and frozen group weights on a synthetic network."""
 
 import csv
 import sys
@@ -58,7 +58,7 @@ def simulate(runs):
     rates = 1 / -np.log1p(-BETA)
     output = np.empty((runs, len(NAMES), len(BETA)))
     for i, seed in enumerate(np.random.SeedSequence(43086193).spawn(runs)):
-        # Keep the fourth stream reserved for the original secondary endpoints.
+        # Separate random streams keep the initial state independent of weight draws.
         events, draws, renew, _, init = [np.random.default_rng(s) for s in seed.spawn(5)]
         initial = np.isin(np.arange(N), init.choice(connected, 8, replace=False))
         recover = events.random((STEPS, N)) < GAMMA
@@ -75,7 +75,7 @@ def simulate(runs):
 def crossing(curves, target):
     j = (curves >= target).argmax(axis=-1)
     if np.any(j == 0):
-        raise ValueError("Unbracketed crossing. Use the full set of 512 replicates.")
+        raise ValueError("The transmission grid must bracket the activity target.")
     lo = np.take_along_axis(curves, (j - 1)[..., None], axis=-1)[..., 0]
     hi = np.take_along_axis(curves, j[..., None], axis=-1)[..., 0]
     return BETA[j - 1] + (target - lo) * (BETA[j] - BETA[j - 1]) / (hi - lo)

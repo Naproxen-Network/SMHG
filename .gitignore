@@ -6,6 +6,6 @@ build/
 dist/
 .DS_Store
 /data/
-/results/
+results/
 HighSchool2013_*
 hospital_lyon_contacts.*

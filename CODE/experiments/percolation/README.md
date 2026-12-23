@@ -1,13 +1,15 @@
-# Station removal · Figure 4 and Table S3
+# Station removal on a synthetic transport network
 
-Run from the [repository root](../../../README.md) after installation. Add `--quick` to use 10 random tie orders instead of 1,000 and save under `results/percolation/quick/`.
+Run from the [repository root](../../../README.md) after installing the package. No external data are required.
 
 ```bash
-python CODE/experiments/percolation/run.py
+python CODE/experiments/percolation/run.py --out results/percolation
 ```
 
-The [London-inspired reconstruction](../../../docs/data.md#source-informed-reconstructions) generates 300 stations and 200 segments. Rank stations once by repeated co-membership degree, clique eigenvector centrality, mean overlap over 20 weight draws, or random order. Remove 0–8% of stations. The largest connected component fraction counts all surviving stations in the denominator.
+The script samples routes across three transport layers. It ranks stations once by degree counting repeated co-memberships, clique eigenvector centrality, or mean cross-layer overlap over 20 independent Beta(2, 5) weight draws. A fixed random order provides a baseline.
 
-At 7% removal, the overlap, eigenvector, degree and random orders leave 70, 139, 147 and 153 of 279 survivors in the largest component. Only 16 stations have positive overlap. [Tie priorities](tie_priority.csv) preserve the original ordering within equal degree and overlap scores. The sensitivity check shares each random tie order across all scores and removal levels.
+Removal ranges from 0% to 8% in one-percentage-point steps. The largest connected component fraction uses all surviving stations as its denominator, including isolates.
 
-See `results/percolation/curves.csv` and `summary.csv` for the removal curves and their summaries. `rankings.csv`, `paired_ties.csv` and `paired_comparisons.csv` give the rankings and tie analysis.
+Degree and overlap use NumPy quicksort on negated scores. The order of tied stations can vary across NumPy builds. Eigenvector scores are divided by their maximum and rounded to 12 decimal places, with ties resolved by station index.
+
+The sensitivity check applies the same normalization and rounding to all three scores. It uses 1,000 random tie orders, each shared across methods and removal levels. Add `--quick` for a 10-order demonstration in the `quick/` subdirectory.

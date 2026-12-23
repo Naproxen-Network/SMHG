@@ -1,11 +1,17 @@
-# Kuramoto synchronization · Figure S62J
+# Kuramoto synchronization
 
-Run from the [repository root](../../../README.md) after installation. Add `--quick` for four replicates and 200 bootstrap draws under `results/kuramoto/quick/`.
+Run from the repository root after installing SMHG.
 
 ```bash
-python CODE/experiments/kuramoto/run.py
+python CODE/experiments/kuramoto/run.py --out results/kuramoto
 ```
 
-On the [Senate network](../../../docs/data.md), 96 replicates share initial phases and frequencies across six couplings, three Euler steps and three weight policies. Group strengths are constant at 2/7, redrawn from Beta(2, 5) every Euler step, or redrawn every unit of physical time. The last policy shares a weight path across step sizes. The simulation seed is 5662718.
+The simulation compares constant weights of 2/7 with independent Beta(2, 5) draws at every Euler step or every unit of physical time. Each of 96 replicates shares initial phases and frequencies across six coupling strengths, three step sizes and all three protocols on the Senate network.
 
-Under `results/kuramoto/`, `crossing_replicates.npz` records mean coherence sampled every 0.1 time units over [7, 10). `curves.csv` averages replicates. [The paired bootstrap](../../sync.py) writes the unique upward crossing of 0.3, shifts and 95% intervals to `crossing_summary.csv`. With 5,000 draws and step 0.0125, the three point estimates are 3.6286, 3.6293 and 3.6277 in policy order.
+The run writes replicate means to `crossing_replicates.npz`, mean coherence curves to `curves.csv` and interpolated crossings of 0.3 with paired bootstrap intervals to `crossing_summary.csv`. Add `--quick` for four replicates and 200 bootstrap draws in a separate `quick/` subdirectory.
+
+To change the number of bootstrap draws after a run, pass its NPZ file to the interval estimator. It prints CSV to standard output.
+
+```bash
+python CODE/experiments/kuramoto/intervals.py --input results/kuramoto/crossing_replicates.npz --draws 1000
+```

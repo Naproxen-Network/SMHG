@@ -1,4 +1,4 @@
-"""Run the selected analyses, or choose --dynamics for simulations only."""
+"""Run weight experiments, simulations or contact data analyses."""
 
 import argparse
 from pathlib import Path
@@ -39,8 +39,6 @@ def main():
     run("../examples/run_core_demo.py", "demo.json")
     subprocess.run([sys.executable, HERE / "experiments/weight_families/run.py",
                     "--out", args.out / "weight_families"], check=True)
-    run("table_s15.py", "table_s15.csv")
-    run("sync.py", "sync.csv")
     run("memory.py", "memory.csv")
     if args.data is None:
         print("School and ward analyses skipped. Supply --data to include them.")

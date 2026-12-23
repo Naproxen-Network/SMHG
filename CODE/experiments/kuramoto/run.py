@@ -3,12 +3,11 @@
 import argparse
 import csv
 from pathlib import Path
-import subprocess
-import sys
 
 import numpy as np
 
 from smhg import build_incidence_matrix
+from intervals import write_intervals
 
 
 CODE = Path(__file__).resolve().parents[2]
@@ -80,8 +79,8 @@ def main():
     print(f"{'Demo' if args.quick else 'Full scan'} with {replicates} replicates -> {out}", flush=True)
     out.mkdir(parents=True, exist_ok=True)
     raw = simulate(replicates)
-    archive = out / "crossing_replicates.npz"
-    np.savez_compressed(archive, coherence=raw, K=K, dt=STEPS, modes=MODES,
+    replicates_path = out / "crossing_replicates.npz"
+    np.savez_compressed(replicates_path, coherence=raw, K=K, dt=STEPS, modes=MODES,
                         seed=SEED, target=TARGET, T=HORIZON)
     with (out / "curves.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -89,9 +88,8 @@ def main():
         for j, step in enumerate(STEPS):
             for m, mode in enumerate(MODES):
                 writer.writerows((step, mode, k, y) for k, y in zip(K, raw[:, j, m].mean(axis=0)))
-    with (out / "crossing_summary.csv").open("wb") as f:
-        subprocess.run([sys.executable, CODE / "sync.py", "--input", archive,
-                        "--draws", str(draws)], stdout=f, check=True)
+    with (out / "crossing_summary.csv").open("w", newline="", encoding="utf-8") as f:
+        write_intervals(replicates_path, f, draws)
 
 
 if __name__ == "__main__":

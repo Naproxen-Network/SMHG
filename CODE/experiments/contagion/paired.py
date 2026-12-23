@@ -1,4 +1,4 @@
-"""Run the mean-matched SIS controls in Table 2 or regenerate Table S15 counts."""
+"""Simulate paired SIS trajectories with a common mean group weight."""
 
 from concurrent.futures import ThreadPoolExecutor
 import csv
@@ -15,11 +15,9 @@ from networks import NETWORKS, network
 
 MEAN = 2 / 7
 MODES = ("constant", "iid", "persistent", "frozen", "frozen_layer_mean")
-# Reference static ML crossings from the 40-run scan, used only to place the grids.
-STATIC_ML = (0.04053885709308276, 0.12102916399521248, 0.07148119793129264,
-             0.05289497082249495, 0.04385031634752709, 0.0712959183672456)
 RELATIVE = np.array([.45, .60, .72, .82, .90, .96, 1.02, 1.08, 1.15, 1.24, 1.36, 1.52, 1.80])
-# Replicates, seed offset, kernel protocol, number of arms kept in the archive.
+QUICK_RANGE = (0.005, 0.9)
+# Replicates, seed offset, kernel protocol, number of arms to record.
 PRIMARY = {"paired": (192, 0, "", 5)}
 REFINED = {
     "iid_a": (1024, 90000, "two-mode", 2),
@@ -30,18 +28,28 @@ REFINED = {
 }
 
 
-def design(i, refined):
-    n, layers = network(NETWORKS[i])
+def design(name, refined, crossings, quick):
+    n, layers = network(name)
     sizes = [len(groups) for groups in layers.values()]
-    budget = sizes[0] / sum(sizes)
-    scale = -np.expm1(np.log1p(-STATIC_ML[i]) * budget / MEAN)
     grid = RELATIVE
     if refined:
         grid = np.sort(np.r_[grid, (grid[1:] + grid[:-1]) / 2])
-    rates = scale * grid
+    if quick and crossings is None:
+        # A standalone quick run uses the same broad grid for every network.
+        rates = np.geomspace(*QUICK_RANGE, len(grid))
+    else:
+        # Preserve the static log escape hazard when replacing its weight by 2/7.
+        budget = sizes[0] / sum(sizes)
+        scale = -np.expm1(np.log1p(-crossings[name]) * budget / MEAN)
+        rates = scale * grid
+        if rates[-1] >= 1:
+            raise ValueError(f"Calibrated rates for {name} exceed the probability range")
+        if quick:
+            # Small cohorts can miss the crossing on the narrower calibrated grid.
+            rates = np.unique(np.concatenate((rates, QUICK_RANGE)))
     incidence = "".join(" ".join(map(str, (layer, len(edge), *edge))) + "\n"
                         for layer, groups in layers.items() for edge in groups)
-    header = f"{n} {sum(sizes)} {len(sizes)} {len(grid)}\n"
+    header = f"{n} {sum(sizes)} {len(sizes)} {len(rates)}\n"
     inputs = header + " ".join(map(str, rates)) + "\n" + incidence
     decks = []
     for size in sizes:
@@ -55,7 +63,7 @@ def simulate(executable, design_data, i, cohort, spec, quick):
     nodes, rates, inputs, decks = design_data
     repeats, offset, protocol, keep = spec
     if quick:
-        repeats = 3
+        repeats = 8
     base = executable.parent / f"{NETWORKS[i]}_{cohort}"
     source, target = base.with_suffix(".txt"), base.with_suffix(".csv")
     source.write_text(inputs + (decks if protocol == "exact-budget" else ""))
@@ -90,9 +98,9 @@ def summarize(out, arrays):
                 writer.writerow([name, arm, len(counts), estimate])
 
 
-def run(out, refined, quick, workers):
+def run(out, refined, quick, workers, crossings):
     cohorts = REFINED if refined else PRIMARY
-    designs = [design(i, refined) for i in range(len(NETWORKS))]
+    designs = [design(name, refined, crossings, quick) for name in NETWORKS]
     arrays = {"nodes": np.array([d[0] for d in designs], dtype=np.uint16),
               "beta": np.stack([d[1] for d in designs])}
     with tempfile.TemporaryDirectory() as folder:
@@ -105,7 +113,7 @@ def run(out, refined, quick, workers):
             for key, jobs in tasks.items():
                 arrays[key] = np.stack([job.result() for job in jobs])
     if refined:
-        np.savez_compressed(out / "s15_counts.npz", **arrays)
+        np.savez_compressed(out / "refined_counts.npz", **arrays)
     else:
         np.savez_compressed(out / "paired_counts.npz", **arrays)
         summarize(out, arrays)

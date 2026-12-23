@@ -36,7 +36,7 @@ def paired_crossings(data, weights):
     return crossings(data["beta"], pooled.reshape(-1, *means.shape[1:]))
 
 
-def write_table(path, rows):
+def write_csv(path, rows):
     with path.open("w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["transfer", "quantity", "beta_estimate", "pointwise_lo", "pointwise_hi"])
@@ -59,7 +59,7 @@ def summarize(out, onset, memory, draws):
         one, two = cuts[:, 1 + 2 * a], cuts[:, 2 + 2 * a]
         rows.extend([(q, "one_partner", one), (q, "two_partners", two),
                      (q, "two_minus_one", two - one)])
-    write_table(out / "onsets.csv", rows)
+    write_csv(out / "onsets.csv", rows)
 
     cuts = paired_crossings(memory, weights)
     shifts = cuts[:, :, 1] - cuts[:, :, 0]
@@ -71,7 +71,7 @@ def summarize(out, onset, memory, draws):
     for i, label in enumerate(("redrawn", "persistent")):
         rows.append((MEMORY_Q, label + "_two_minus_one", cuts[:, 1, i] - cuts[:, 0, i]))
     rows.append((MEMORY_Q, "difference_of_memory_effects_two_minus_one", shifts[:, 1] - shifts[:, 0]))
-    write_table(out / "memory_contrasts.csv", rows)
+    write_csv(out / "memory_contrasts.csv", rows)
 
     individual = crossings(memory["beta"], memory["late_activity"].mean(axis=1, dtype=np.float64))
     lowered = (individual[:, :, 1] < individual[:, :, 0]).sum(axis=0)

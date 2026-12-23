@@ -11,7 +11,7 @@ NETWORKS = ("Senate", "House", "Synthetic", "BA", "WS", "ER")
 
 
 def congress(name):
-    """Read the two incidence layers in their original group and member order."""
+    """Read the two incidence layers while preserving group and member order."""
     path = Path(__file__).resolve().parents[2] / "data" / "congress.npz"
     with np.load(path, allow_pickle=False) as data:
         nodes = int(data[name + "_nodes"])

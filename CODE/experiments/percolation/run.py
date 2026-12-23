@@ -1,4 +1,4 @@
-"""Reproduce station removal on the London-inspired network in Figure 4."""
+"""Measure connectivity under station removal on a synthetic transport network."""
 
 import argparse
 import csv
@@ -16,7 +16,7 @@ from smhg import StochasticMultilayerHypergraph, build_incidence_matrix
 def transport_network():
     """Generate overlapping pools and route segments for Tube, Overground and DLR."""
     rng = np.random.RandomState(42)
-    # Explicit pool order keeps the original station draws independent of set iteration.
+    # Keep station sampling independent of set iteration order.
     pools = (range(195), range(165, 240), [*range(37), *range(255, 300)])
     layers = {}
     for layer, (pool, routes, max_size) in enumerate(zip(pools, (12, 6, 4), (5, 5, 4))):
@@ -49,19 +49,15 @@ def score_stations(network):
     return csr_matrix(counts > 0), scores
 
 
-def fixed_orders(keys, n):
-    # The file only gives priority *within* a tie at one score.
-    path = Path(__file__).with_name("tie_priority.csv")
-    ids, degree, overlap = np.loadtxt(path, delimiter=",", dtype=int, skiprows=1).T
-    np.testing.assert_array_equal(ids, np.arange(n))
-    priority = dict(degree=degree, overlap=overlap, cec=ids)
-    for method in ("degree", "overlap"):
-        for value in np.unique(keys[method]):
-            tied = priority[method][keys[method] == value]
-            np.testing.assert_array_equal(np.sort(tied), np.arange(len(tied)))
-    orders = {k: np.lexsort((priority[k], -v)) for k, v in keys.items()}
-    orders["random"] = np.random.RandomState(42).permutation(n)
-    return orders
+def fixed_orders(scores, keys):
+    """Use quicksort for degree and overlap, and station index for spectral ties."""
+    n = len(scores["degree"])
+    return {
+        "degree": np.argsort(-scores["degree"], kind="quicksort"),
+        "overlap": np.argsort(-scores["overlap"], kind="quicksort"),
+        "cec": np.lexsort((np.arange(n), -keys["cec"])),
+        "random": np.random.RandomState(42).permutation(n),
+    }
 
 
 def write_csv(path, fields, rows):
@@ -76,7 +72,7 @@ def experiment(out, draws):
     n = network.n_nodes
     graph, scores = score_stations(network)
     keys = {name: np.round(v / v.max(), 12) for name, v in scores.items()}
-    orders = fixed_orders(keys, n)
+    orders = fixed_orders(scores, keys)
     removed = n * np.arange(9) // 100
     survivors = n - removed
 
@@ -134,7 +130,7 @@ def experiment(out, draws):
                 stats = ("", "", "")
             rows.append((name, measure, value, *stats))
     write_csv(out / "summary.csv",
-              ["method", "measure", "figure_value", "tie_mean", "tie_min", "tie_max"], rows)
+              ["method", "measure", "fixed_value", "tie_mean", "tie_min", "tie_max"], rows)
 
     comparisons = []
     for pct in (5, 7, 8):
@@ -145,9 +141,6 @@ def experiment(out, draws):
     write_csv(out / "paired_comparisons.csv",
               ["pct", "comparator", "draws", "overlap_lower", "equal", "overlap_higher"],
               comparisons)
-    print("Largest component after 7% removal")
-    for name, values in fixed.items():
-        print(f"  {name:<8} {values[7]:.1%}")
 
 
 def main():

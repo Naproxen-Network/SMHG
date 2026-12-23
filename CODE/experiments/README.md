@@ -1,6 +1,6 @@
 # Multilayer hypergraph dynamics
 
-[Download the repository ZIP](https://github.com/Naproxen-Network/SMHG/archive/refs/heads/main.zip) · [Python API](../../docs/model.md) · [Paper experiments](#paper-experiments)
+[Download the repository ZIP](https://github.com/Naproxen-Network/SMHG/archive/refs/heads/main.zip) · [Python API](../../docs/model.md) · [Run simulations](#run-simulations)
 
 ## Start with two Python files
 
@@ -46,24 +46,24 @@ print(f"Late activity {activity[-20:].mean():.3f}")
 print(f"Late coherence {coherence[-20:].mean():.3f}")
 ```
 
-The incidence matrix has six rows and four columns. SIS records the initial state plus 100 updates. Kuramoto records coherence before each of 100 Euler steps. With the [reference environment](../README.md#environment-and-commands), the final 20 samples average **0.567** for activity and **0.900** for coherence. These are single trajectories.
+The incidence matrix has one row per node and one column per group. The SIS series includes the initial state. Kuramoto records coherence before each Euler step.
 
 To use your own network, replace `layers` and set `number_of_nodes`. Assign consecutive node IDs starting at zero. The example redraws each group weight at every step. For constant strengths, replace `weights` with `dict(fixed_weights=[2 / 7] * B.shape[1])`. For pairwise baselines, pass `build_pairwise_projection(layers, 6)` to `simulate_pairwise_sis` or `simulate_pairwise_kuramoto`.
 
-## Paper experiments
+## Run simulations
 
 Extract the [repository ZIP](https://github.com/Naproxen-Network/SMHG/archive/refs/heads/main.zip) and run these commands from the folder containing `pyproject.toml`.
 
 ```bash
 python -m pip install '.[analysis]'
-python CODE/run_reproduction.py --dynamics quick
+python CODE/run.py --dynamics quick
 ```
 
-| Experiment | Question | First output to open |
-| --- | --- | --- |
-| [SIS spreading](contagion/) | How does the 2% activity crossing change across four representations of six networks? | `contagion/quick/thresholds.csv` |
-| [Kuramoto synchronization](kuramoto/) | How does the weight renewal interval affect coherence on the Senate network? | `kuramoto/quick/curves.csv` |
-| [Interlayer transfer](connectors/) | What changes when the same transfer capacity is split between two partners? | `connectors/quick/onsets.csv` |
-| [Network percolation](percolation/) | How much of the network remains connected after station removal? | `percolation/quick/curves.csv` |
+| Module | Explore |
+| --- | --- |
+| [SIS spreading](contagion/) | Pairwise, single-layer and multilayer transmission |
+| [Kuramoto synchronization](kuramoto/) | Oscillator coupling and weight renewal |
+| [Interlayer transfer](connectors/) | One or two partners at fixed transfer capacity |
+| [Network percolation](percolation/) | Connectivity under station removal |
 
-Paths are relative to `results/`. Use `--dynamics full` for the original Python run sizes, or open a folder above to run one experiment. Quick runs use smaller samples and write only to `quick/`. The additional [paired SIS scans](contagion/) use C++17. Separate scripts cover [weight families](weight_families/), [weight memory](../memory.py) and [measured contacts](../README.md#measured-contacts).
+Use `--dynamics full` for larger ensembles. The [experiment guide](../README.md) also covers [weight distributions](weight_families/), [weight memory](../memory.py) and [measured contacts](../README.md#measured-contacts).

@@ -1,6 +1,6 @@
-"""Lyon ward: full-record routing, group-duration forecasts and partner log loss.
+"""Estimate routing, group durations and partner log loss from ward contacts.
 
-Input: SocioPatterns hospital_lyon_contacts.dat.gz (Vanhems et al., 2013).
+Read the compressed hospital_lyon_contacts.dat.gz file from SocioPatterns.
 Only aggregate statistics are printed. All event-level arrays stay in memory.
 """
 
@@ -195,7 +195,7 @@ def partner_identity(cross, roles, activity):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("contacts", type=Path, help="Original hospital_lyon_contacts.dat.gz")
+    parser.add_argument("contacts", type=Path, help="Path to hospital_lyon_contacts.dat.gz")
     roles, activity, full, cross, member, seconds = reconstruct(parser.parse_args().contacts)
     forecast = duration_forecast(seconds, member)
     routes = routing(connectors(full, roles, activity[0]), member, seconds, forecast["retention"])
