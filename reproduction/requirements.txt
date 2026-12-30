@@ -1,0 +1,7 @@
+numpy>=1.24,<2.3
+scipy>=1.10
+pandas>=2.2,<3
+numba>=0.60
+networkx>=3.2
+matplotlib>=3.8
+PyMuPDF>=1.24

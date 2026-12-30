@@ -2,9 +2,13 @@
 
 Build networks where groups share members across layers and interaction strengths change over time. Use the same groups to simulate spreading, track synchronization or compare a hypergraph with its pairwise projection.
 
-[**Python downloads**](CODE/experiments/README.md) · [Quick start](#quick-start) · [Experiments](CODE/README.md) · [Python API](docs/model.md) · [Data sources](docs/data.md)
+[**Python downloads**](CODE/experiments/README.md) · [Quick start](#quick-start) · [Paper reproduction](reproduction/) · [Experiments](CODE/README.md) · [Python API](docs/model.md) · [Data sources](docs/data.md)
 
 [![Pairwise graphs, hypergraphs, multiple layers and time-varying group weights](docs/images/representations.png)](docs/images/representations.png)
+
+## Reproduce the paper
+
+The [reproduction guide](reproduction/README.md) maps the figures and tables to simulation code, archived numerical results and external data sources. After cloning the repository, run `python reproduction/verify.py` to check the archived files. The [Table 2 analysis](reproduction/table2/) includes the original and eight additional batches on all six networks.
 
 ## Quick start
 

@@ -1,0 +1,218 @@
+{
+  "full_window": {
+    "peaks": {
+      "constant": 0.126,
+      "iid": 0.129,
+      "persistent": 0.119,
+      "frozen": 0.109
+    },
+    "peak_ci95": {
+      "constant": [
+        0.123,
+        0.127
+      ],
+      "iid": [
+        0.127,
+        0.13
+      ],
+      "persistent": [
+        0.117,
+        0.12
+      ],
+      "frozen": [
+        0.102,
+        0.123
+      ]
+    },
+    "contrasts": {
+      "iid-constant": {
+        "shift": 0.0030000000000000027,
+        "ci95": [
+          0.0010000000000000009,
+          0.006000000000000005
+        ]
+      },
+      "persistent-constant": {
+        "shift": -0.007000000000000006,
+        "ci95": [
+          -0.008999999999999994,
+          -0.0040000000000000036
+        ]
+      },
+      "frozen-constant": {
+        "shift": -0.017,
+        "ci95": [
+          -0.023999999999999994,
+          -0.0020000000000000018
+        ]
+      },
+      "persistent-iid": {
+        "shift": -0.010000000000000009,
+        "ci95": [
+          -0.011999999999999997,
+          -0.007000000000000006
+        ]
+      },
+      "frozen-iid": {
+        "shift": -0.020000000000000004,
+        "ci95": [
+          -0.02700000000000001,
+          -0.006000000000000005
+        ]
+      }
+    },
+    "endpoint_fraction": {
+      "constant": 0.0,
+      "iid": 0.0,
+      "persistent": 0.0,
+      "frozen": 0.0
+    },
+    "paired_trajectories": 64
+  },
+  "first_half": {
+    "peaks": {
+      "constant": 0.126,
+      "iid": 0.129,
+      "persistent": 0.119,
+      "frozen": 0.109
+    },
+    "peak_ci95": {
+      "constant": [
+        0.125,
+        0.127
+      ],
+      "iid": [
+        0.127,
+        0.13
+      ],
+      "persistent": [
+        0.117,
+        0.122
+      ],
+      "frozen": [
+        0.107,
+        0.121
+      ]
+    },
+    "contrasts": {
+      "iid-constant": {
+        "shift": 0.0030000000000000027,
+        "ci95": [
+          0.0,
+          0.0040000000000000036
+        ]
+      },
+      "persistent-constant": {
+        "shift": -0.007000000000000006,
+        "ci95": [
+          -0.008999999999999994,
+          -0.0040000000000000036
+        ]
+      },
+      "frozen-constant": {
+        "shift": -0.017,
+        "ci95": [
+          -0.019000000000000003,
+          -0.0040000000000000036
+        ]
+      },
+      "persistent-iid": {
+        "shift": -0.010000000000000009,
+        "ci95": [
+          -0.01100000000000001,
+          -0.006000000000000005
+        ]
+      },
+      "frozen-iid": {
+        "shift": -0.020000000000000004,
+        "ci95": [
+          -0.022000000000000006,
+          -0.006000000000000005
+        ]
+      }
+    },
+    "endpoint_fraction": {
+      "constant": 0.0,
+      "iid": 0.0,
+      "persistent": 0.0,
+      "frozen": 0.0
+    },
+    "paired_trajectories": 64
+  },
+  "second_half": {
+    "peaks": {
+      "constant": 0.125,
+      "iid": 0.128,
+      "persistent": 0.119,
+      "frozen": 0.109
+    },
+    "peak_ci95": {
+      "constant": [
+        0.123,
+        0.127
+      ],
+      "iid": [
+        0.125,
+        0.129
+      ],
+      "persistent": [
+        0.116,
+        0.12
+      ],
+      "frozen": [
+        0.102,
+        0.123
+      ]
+    },
+    "contrasts": {
+      "iid-constant": {
+        "shift": 0.0030000000000000027,
+        "ci95": [
+          -0.0010000000000000009,
+          0.0050000000000000044
+        ]
+      },
+      "persistent-constant": {
+        "shift": -0.006000000000000005,
+        "ci95": [
+          -0.009000000000000008,
+          -0.0040000000000000036
+        ]
+      },
+      "frozen-constant": {
+        "shift": -0.016,
+        "ci95": [
+          -0.023000000000000007,
+          -0.0010000000000000009
+        ]
+      },
+      "persistent-iid": {
+        "shift": -0.009000000000000008,
+        "ci95": [
+          -0.011999999999999997,
+          -0.006000000000000005
+        ]
+      },
+      "frozen-iid": {
+        "shift": -0.019000000000000003,
+        "ci95": [
+          -0.02600000000000001,
+          -0.0030000000000000027
+        ]
+      }
+    },
+    "endpoint_fraction": {
+      "constant": 0.0,
+      "iid": 0.0,
+      "persistent": 0.0,
+      "frozen": 0.0
+    },
+    "paired_trajectories": 64
+  },
+  "deck": "Independent Beta(0.4,1) weights, no realized-mean constraint",
+  "retention": 0.9048374180359595,
+  "grid_step": 0.001,
+  "base_seed": 5206741,
+  "initial_nodes": 8,
+  "sha256_incidence_nul_separated_layer_index_members": "5786ea3f04281e2285b898dab87340d1b7bed5a4ddcd1a9a5bce62b22dfd8dd1"
+}

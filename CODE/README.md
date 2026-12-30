@@ -2,6 +2,8 @@
 
 [Download the standalone modules](experiments/README.md) · [Try a two-layer network](experiments/README.md#run-a-two-layer-example) · [Browse the Python API](../docs/model.md)
 
+See the [paper reproduction guide](../reproduction/README.md) for the full experiments, paired analyses, numerical reference files and figure scripts.
+
 ## Installation
 
 Use Python 3.10 or newer. Run the following commands from the [repository root](../README.md) in a virtual environment.

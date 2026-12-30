@@ -1,0 +1,60 @@
+{
+  "resamples": 12000,
+  "bootstrap_seed": 20261202,
+  "cutoffs": [
+    0.01,
+    0.02,
+    0.03,
+    0.05
+  ],
+  "inputs": {
+    "primary": {
+      "file": "r12b_six_network_runs.csv.gz",
+      "sha256": "7f134aa0c1a6f15f6fc4c8b7fbfbcb5b7e996f194c222b52cdb3865dceb72efc",
+      "runs": 192,
+      "steps": 200,
+      "late_window": 50,
+      "law": "Beta(2,5)"
+    },
+    "cloud": {
+      "file": "r12b_six_network_cloud_runs.csv.gz",
+      "sha256": "3430502b8c9f47060531d3806040e9d0c8e7cbe4fea29dbffe296f3474a3e44d",
+      "runs": 1024,
+      "steps": 200,
+      "late_window": 50,
+      "law": "Beta(2,5)"
+    },
+    "sensitivity": {
+      "file": "r12b_six_network_sensitivity_runs.csv.gz",
+      "sha256": "02c14dc6dfeb12dc680e0d8d84bb6bff9962d6f88c99f97cf7583ab9f3d40680",
+      "runs": 384,
+      "steps": 200,
+      "late_window": 50,
+      "law": "Beta(2,5)"
+    },
+    "fixed_budget": {
+      "file": "r12b_six_network_fixed_budget_runs.csv.gz",
+      "sha256": "9f06cddfe39c88118e5abfc82eedd03ce111b8b7cf7322761274f98c92edf72f",
+      "runs": 384,
+      "steps": 200,
+      "late_window": 50,
+      "law": "Beta(2,5) midpoint quantiles recentered to exact layer mean; uniform layerwise permutations"
+    },
+    "new_iid": {
+      "file": "new_iid_runs.csv.gz",
+      "sha256": "07240b1fb6293375e09f04b215ed35d6c8dd08627266e53db7d9550619e75f4e",
+      "runs": 384,
+      "steps": 200,
+      "late_window": 50,
+      "law": "Beta(2,5)"
+    },
+    "new_fixed": {
+      "file": "new_fixed_runs.csv.gz",
+      "sha256": "68faeaa038d586b015d98524ad14dc3c269328d5a530af90a647747c8b4ce474",
+      "runs": 768,
+      "steps": 200,
+      "late_window": 50,
+      "law": "Beta(2,5) midpoint quantiles recentered to exact layer mean; uniform layerwise permutations"
+    }
+  }
+}

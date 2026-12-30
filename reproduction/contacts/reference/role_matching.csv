@@ -1,0 +1,7 @@
+left_role,right_role,observed_edges,matched_edges,lost_edges,observed_undirected_s,matched_undirected_s,left_no_matched_partner,left_lost_last_partner,right_no_matched_partner,right_lost_last_partner
+ADM,MED,42,6,36,9180,2780,2,1,5,5
+ADM,NUR,98,7,91,51920,12580,1,1,20,16
+ADM,PAT,69,6,63,8820,2900,2,0,23,19
+MED,NUR,151,11,140,35380,7120,0,0,16,11
+MED,PAT,102,11,91,29420,9140,0,0,18,17
+NUR,PAT,402,27,375,136900,23340,0,0,2,2

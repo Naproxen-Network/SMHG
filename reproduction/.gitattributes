@@ -1,0 +1,9 @@
+# Keep reference data identical to the archived files across operating systems.
+*.csv -text whitespace=cr-at-eol
+*.json -text
+*.gz binary
+*.zip binary
+*.npz binary
+*.txt -text
+*.sha256 -text
+SHA256SUMS text eol=lf
